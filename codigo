@@ -1,0 +1,187 @@
+'''Juego de Arcade Pong 
+Reproduce el clásico juego de arcade Pong. Para ello puedes usar el módulo "turtle" para 
+crear los componentes del juego y detectar las colisiones de la pelota con las paletas de los 
+jugadores.También puedes definir una serie de asignaciones de teclas para establecer los 
+controles del usuario para las paletas de los jugadores izquierda y derecha'''
+import turtle 
+import time 
+import random
+
+#Configuración de la pantalla 
+pantalla = turtle.Screen()
+pantalla.title('Arcade Pong') #Título de la ventana
+pantalla.bgcolor('green')
+pantalla.setup(width=800, height=600) #Configuramos en tamaño (800x600 píxeles)
+pantalla.tracer(0) #Detener la animación controlar manualmente
+
+#Dibujar campo de fútbol
+# Función para dibujar el campo de fútbol
+def dibujar_campo():
+    campo = turtle.Turtle()
+    campo.speed(0)
+    campo.color("white")
+    campo.penup()
+    campo.goto(-390, -290)
+    campo.pendown()
+    
+    # Dibujar el borde exterior
+    for _ in range(2):
+        campo.forward(780)  # Ancho del campo
+        campo.left(90)
+        campo.forward(580)  # Alto del campo
+        campo.left(90)
+
+    # Dibujar la línea media
+    campo.penup()
+    campo.goto(0, 290)  # Ir a la parte superior del campo
+    campo.pendown()
+    campo.goto(0, -290)  # Ir a la parte inferior del campo
+
+    # Dibujar el círculo central
+    campo.penup()
+    campo.goto(0, -50)  # Moverse al centro
+    campo.setheading(0)  # Alinear hacia la derecha
+    campo.pendown()
+    campo.circle(50)  # Radio del círculo
+
+    # Dibujar las áreas de gol
+    campo.penup()
+    campo.goto(-390, 50)
+    campo.setheading(270)  # Apuntar hacia abajo
+    campo.pendown()
+    campo.goto(-390, -50)  # Área de gol izquierda
+    campo.goto(-340, -50)
+    campo.goto(-340, 50)
+    campo.goto(-390, 50)
+
+    campo.penup()
+    campo.goto(390, 50)
+    campo.setheading(270)  # Apuntar hacia abajo
+    campo.pendown()
+    campo.goto(390, -50)  # Área de gol derecha
+    campo.goto(340, -50)
+    campo.goto(340, 50)
+    campo.goto(390, 50)
+
+    campo.hideturtle()  # Ocultar el turtle
+
+# Llamar a la función para dibujar el campo
+dibujar_campo()
+
+#Crear raquetas 
+#Raqueta izquierda 
+raqueta_izquierda = turtle.Turtle()
+raqueta_izquierda.speed(0) #Velocidad máxima
+raqueta_izquierda.shape('square') #Forma cuadrada 
+raqueta_izquierda.shapesize(stretch_wid=6, stretch_len=1) #Alargar la raqueta
+raqueta_izquierda.color("red") #Asignamos color 
+raqueta_izquierda.penup() #No dejar rastro
+raqueta_izquierda.goto(-350,0) #Posición inicial (izquierda de la pantalla )
+
+#Raqueta derecha 
+raqueta_derecha = turtle.Turtle()
+raqueta_derecha.speed(0) #Velocidad máxima
+raqueta_derecha.shape('square') #Forma cuadrada 
+raqueta_derecha.shapesize(stretch_wid=6, stretch_len=1) #Alargar la raqueta
+raqueta_derecha.color('blue')
+raqueta_derecha.penup() #No dejar rastro
+raqueta_derecha.goto(350,0) #Posición inicial (derecha de la pantalla )
+
+#Crear pelota
+pelota = turtle.Turtle()
+pelota.speed(0) #Velocidad animación máxima
+pelota.shape("circle") #Forma cuadrada 
+pelota.color("black") #Color de la pelota
+pelota.penup() #No dejar el rastro de la pelota 
+pelota.goto(0,0) #Posición inicial en el centro 
+pelota.dx = 0.5 #Dirección movimiento en en el eje X (Velocidad)
+pelota.dy = 0.5 #Dirección movimiento en en el eje Y (Velocidad)
+ # Marcadores
+puntaje_izquierdo = 0
+puntaje_derecho = 0
+
+# Texto de los puntajes
+puntaje = turtle.Turtle()
+puntaje.speed(0)
+puntaje.color("black")
+puntaje.penup()
+puntaje.hideturtle()
+puntaje.goto(0, 260)
+puntaje.write("Jugador Rojo: 0  Jugador Azul: 0", align="center", font=("Courier", 24, "normal"))
+
+#Funciones para mover raquetas
+def raqueta_izquierda_arriba():
+    y = raqueta_izquierda.ycor() #Obtener la coordenada Y actual
+    if y < 250: #Limitar el movimiento
+        raqueta_izquierda.sety(y + 20) #Mueva hacia arriba 20 píxeles
+def raqueta_izquierda_abajo():
+    y = raqueta_izquierda.ycor() #Obtener la coordenada Y actual
+    if y > -240: #Limitar el movimiento
+        raqueta_izquierda.sety(y - 20) #Mueva hacia arriba 20 píxeles
+def raqueta_derecha_arriba():
+    y = raqueta_derecha.ycor() #Obtener la coordenada Y actual
+    if y < 250: #Limitar el movimiento
+        raqueta_derecha.sety(y + 20) #Mueva hacia arriba 20 píxeles
+def raqueta_derecha_abajo():
+    y = raqueta_derecha.ycor() #Obtener la coordenada Y actual
+    if y > -240: #Limitar el movimiento
+        raqueta_derecha.sety(y - 20) #Mueva hacia arriba 20 píxeles
+
+#Aisgnar funciones de movimiento
+pantalla.listen() #Para que la pantalla esciche los eventos del teclado 
+pantalla.onkeypress(raqueta_izquierda_arriba, "w") #Tecla "w" movera hacia arriba la raqueta izquierda
+pantalla.onkeypress(raqueta_izquierda_abajo, "s") #Tecla "s" movera hacia abajo la raqueta izquierda
+pantalla.onkeypress(raqueta_derecha_arriba, "Up") #Tecla "w" movera hacia arriba la raqueta derecha
+pantalla.onkeypress(raqueta_derecha_abajo, "Down") #Tecla "s" movera hacia abajo la raqueta derecha
+
+#Bucle del juego
+#while True:
+    #pantalla.update() #Actualizamos la ventana en cada iteración del juego 
+
+#Realizar prueba movimientos de las raquetas 
+#Prueba correcta 
+
+#Añadir el código de la pelota 
+#Pelota
+
+
+#Movimiento de la pelota
+while True:
+    pantalla.update() #Actualizar la pantalla 
+    pelota.setx(pelota.xcor() + pelota.dx) #Movimiento de la pelota en el eje X
+    pelota.sety(pelota.ycor() + pelota.dy) #Movimiento de la pelota en el eje Y
+
+    #Colisión de la pelota con los bordes
+    if pelota.ycor() > 290: #Borde superior 
+        pelota.sety(290) #Posición del borde 
+        pelota.dy *= -1 #Para invertir la dirección en el eje Y
+
+    if pelota.ycor() < -290: #Borde superior 
+        pelota.sety(-290) #Posición del borde 
+        pelota.dy *= -1 #Para invertir la dirección en el eje Y
+    
+    #Colisión de la pelota con las raquetas 
+    if (pelota.xcor() > 340 and pelota.xcor() < 350) and (pelota.ycor() < raqueta_derecha.ycor() + 50 and pelota.ycor() > raqueta_derecha.ycor() - 50):
+        pelota.setx(340) #Posició del borde 
+        pelota.dx *= -1 #Invertimos la dirección del eje X
+    
+    if (pelota.xcor() < -340 and pelota.xcor() > -350) and (pelota.ycor() < raqueta_izquierda.ycor() + 50 and pelota.ycor() > raqueta_izquierda.ycor() - 50):
+        pelota.setx(-340) #Posició del borde 
+        pelota.dx *= -1 #Invertimos la dirección del eje X
+
+    #Comprobar que la pelota pasado por la raqueta derecha
+    if pelota.xcor() > 390: #La pelota ha rebasado el borde derecho
+        pelota.goto(0,0) #Reiniciamos juego
+        pelota.dx *=-1 #Invertimos la dirección X 
+        puntaje_izquierdo += 1 #Actualizamos marcador
+        puntaje.clear() #Limpiar el marcador anterior 
+        puntaje.color('red')
+        puntaje.write("Jugador Rojo: {}  Jugador Azul: {}".format(puntaje_izquierdo, puntaje_derecho), align="center", font=("Courier", 24, "normal"))
+    #Comprobar que la pelota pasado por la raqueta izquierda
+    if pelota.xcor() < -390: #La pelota ha rebasado el borde izquierdo
+        pelota.goto(0,0) #Reiniciamos juego
+        pelota.dx *=-1 #Invertimos la dirección X 
+        puntaje_derecho += 1 #Actualizamos marcador
+        puntaje.clear() #Limpiar el marcador anterior 
+        puntaje.color('blue')
+        puntaje.write("Jugador Rojo: {}  Jugador Azul: {}".format(puntaje_izquierdo, puntaje_derecho), align="center", font=("Courier", 24, "normal"))
